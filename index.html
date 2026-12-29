@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror hands</title>
+<meta name="description" content="A 5-minute daily trainer for drawing while you only see a mirrored view of your hand, the way dentists work with a mouth mirror.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="desk">
+  <div class="mirror">
+    <div class="handle"></div>
+    <canvas id="view" width="600" height="600" aria-label="Mirrored view of your page with the shape to trace"></canvas>
+    <p id="big" aria-live="assertive"></p>
+  </div>
+
+  <div class="side">
+    <h1>Mirror hands</h1>
+    <p>Trace the shape while looking only at the mirror, not at your hand. Everything you see is flipped, like in a dental mirror.</p>
+
+    <fieldset id="sources">
+      <legend>What are you drawing with?</legend>
+      <button type="button" id="src-mouse" aria-pressed="true">Mouse demo</button>
+      <button type="button" id="src-camera" aria-pressed="false">Paper + camera</button>
+      <button type="button" id="src-window" aria-pressed="false">Paper + Desk View</button>
+    </fieldset>
+
+    <p class="shape"><strong id="shape-name"></strong> <span id="shape-best"></span></p>
+    <button type="button" id="go">Start</button>
+    <p id="msg" role="status"></p>
+
+    <div class="setup">
+      <label for="flip">Mirror
+        <select id="flip"><option value="lr">Left and right swapped</option><option value="ud">Up and down swapped</option><option value="none">Off (for setup)</option></select>
+      </label>
+      <div id="cam-setup" hidden>
+        <label for="device">Camera <select id="device"></select></label>
+        <label for="zoom">Zoom <input id="zoom" type="range" min="1" max="5" step="0.05" value="1"></label>
+        <button type="button" id="turn" class="plain">Turn the view</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="shapes" aria-label="Shapes"><div id="shapes"></div></section>
+
+<section class="log">
+  <div class="figures">
+    <p><b id="streak">0</b> day streak</p>
+    <p><b id="days">0</b> days on paper</p>
+    <p><b id="best">–</b> best paper score</p>
+  </div>
+  <div class="chart"><h2>Your paper scores</h2><svg id="chart" role="img" aria-label="Paper scores over time"></svg></div>
+  <div class="pages"><h2>First page and latest page</h2><div id="pages"></div></div>
+  <p class="tools">
+    <button type="button" id="undo" class="plain">Delete last run</button>
+    <button type="button" id="save" class="plain">Save a backup</button>
+    <button type="button" id="load" class="plain">Load a backup</button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </p>
+  <p class="small">Your camera picture never leaves this browser, and neither do your scores. This is a practice game, not dental training. Tooth shapes are simplified.</p>
+</section>
+
+<video id="video" playsinline muted hidden></video>
+<script src="js/shapes.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/log.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
