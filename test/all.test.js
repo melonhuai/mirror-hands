@@ -30,8 +30,13 @@ test('the further off the line, the lower the score', () => {
 
 test('a perfect half line is not a perfect score', () => {
   const r = Scoring.score(inkFrom(line(300, 110, 300)), line(300), N);
-  assert.equal(r.onLine, 100);
-  assert.ok(r.finished < 60 && r.score < 75);
+  assert.equal(r.accuracy, 100);
+  assert.ok(r.coverage < 75 && r.score < 85);
+});
+
+test('a line that is slightly off does not fall off a cliff', () => {
+  const s = Scoring.score(inkFrom(line(318)), line(300), N).score;
+  assert.ok(s > 35 && s < 65, String(s));
 });
 
 test('scribbling over everything does not win', () =>

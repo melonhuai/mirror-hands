@@ -40,7 +40,7 @@
 
   // ---------- Drawing the mirror ----------
   let source = 'mouse', stream = null, state = 'idle', startedAt = 0, before = null, result = null, dot = null;
-  const ink = layer(), frame = layer();
+  const ink = layer(), frame = layer(), marks = layer();
   const flipX = () => settings.flip === 'lr' ? -1 : 1;
   const flipY = () => settings.flip === 'ud' ? -1 : 1;
 
@@ -59,6 +59,14 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  // Colours your ink after a run, so you can see where the score came from.
+  function paintResult(mask, toLine) {
+    const c = marks.getContext('2d'), img = c.createImageData(N, N);
+    for (let i = 0; i < mask.length; i++) if (mask[i])
+      img.data.set(toLine[i] <= 10 ? [0, 135, 95, 255] : [235, 110, 0, 255], i * 4);
+    c.putImageData(img, 0, 0);
+  }
+
   function loop() {
     ctx.fillStyle = '#fffdfa';
     ctx.fillRect(0, 0, N, N);
@@ -67,8 +75,9 @@
     ctx.strokeStyle = 'rgba(217,72,95,.5)';
     ctx.lineWidth = 9;
     ctx.stroke(outline);
+    if (state === 'idle' && result) ctx.drawImage(marks, 0, 0);
     if (source === 'mouse') {
-      ctx.drawImage(ink, 0, 0);
+      if (!result) ctx.drawImage(ink, 0, 0);
       if (dot) { ctx.fillStyle = '#1b3fd1'; ctx.beginPath(); ctx.arc(dot[0], dot[1], 8, 0, 7); ctx.fill(); }
     }
     requestAnimationFrame(loop);
@@ -109,7 +118,7 @@
 
   async function useSource(kind) {
     if (state !== 'idle') return;
-    if (kind === 'mouse') { stopStream(); source = 'mouse'; say(''); return render(); }
+    if (kind === 'mouse') { stopStream(); source = 'mouse'; result = null; $('big').textContent = ''; say(''); return render(); }
     const media = navigator.mediaDevices;
     if (kind === 'window' && !media?.getDisplayMedia || !media?.getUserMedia) return say('This browser can\'t do that. Try Chrome on your computer.');
     try {
@@ -122,6 +131,8 @@
       video.srcObject = stream;
       await video.play();
       source = kind;
+      result = null;
+      $('big').textContent = '';
       stream.getVideoTracks()[0].addEventListener('ended', () => {
         if (stream !== next) return;
         stopStream(); source = 'mouse'; run++; reset(); say('The camera stopped, so this is back to the mouse demo.'); render();
@@ -218,7 +229,8 @@
     reset();
     $('big').textContent = result.score;
     $('big').className = 'score';
-    say(`${result.onLine}% of your ink was on the line and you covered ${result.finished}% of the shape, in ${secs} second${secs === 1 ? '' : 's'}.` + (saved ? '' : ' This browser wouldn\'t save it, so make a backup.'));
+    paintResult(mask, result.toLine);
+    say(`Accuracy ${result.accuracy}, coverage ${result.coverage}, ${secs} second${secs === 1 ? '' : 's'}. Green is on the line, orange is where you drifted.` + (saved ? '' : ' This browser wouldn\'t save it, so make a backup.'));
   }
 
   $('go').addEventListener('click', () => {

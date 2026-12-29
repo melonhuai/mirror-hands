@@ -1,7 +1,7 @@
 // All the maths lives here, away from the page, so it can be tested on its own.
 const Scoring = (() => {
-  const FULL = 4;   // px: this close to the line still counts as perfect
-  const ZERO = 24;  // px: this far from the line is worth nothing
+  const FULL = 2;   // px: this close to the line still counts as perfect
+  const HALF = 16;  // px: this far from the line is worth half
 
   // Blurs a grayscale picture. An "integral image" makes this fast: each cell
   // holds the sum of everything above and left of it, so any box is 4 lookups.
@@ -92,11 +92,13 @@ const Scoring = (() => {
     return d;
   }
 
-  const credit = dist => Math.min(1, Math.max(0, 1 - (dist - FULL) / (ZERO - FULL)));
+  // Credit fades smoothly with distance. A straight cutoff made a line that was
+  // only slightly off score almost nothing.
+  const credit = dist => 1 / (1 + (Math.max(0, dist - FULL) / (HALF - FULL)) ** 2);
 
   // points: spots along the target line, as [x, y].
-  // onLine   = of the ink you drew, how much sits on the line?
-  // finished = of the line, how much did you cover?
+  // accuracy = how close is your ink to the line?
+  // coverage = how close is every part of the line to your ink?
   // The score needs both, so neither a tiny perfect dash nor a big scribble wins.
   function score(ink, points, n) {
     const target = new Uint8Array(n * n);
@@ -104,11 +106,11 @@ const Scoring = (() => {
     const toLine = distanceMap(target, n), toInk = distanceMap(ink, n);
     let sum = 0, count = 0;
     for (let i = 0; i < ink.length; i++) if (ink[i]) { sum += credit(toLine[i]); count++; }
-    if (!count) return { score: 0, onLine: 0, finished: 0 };
+    if (!count) return { score: 0, accuracy: 0, coverage: 0, toLine };
     const onLine = sum / count;
     const finished = points.reduce((t, [x, y]) => t + credit(toInk[Math.round(y) * n + Math.round(x)]), 0) / points.length;
     const both = onLine + finished ? 2 * onLine * finished / (onLine + finished) : 0;
-    return { score: Math.round(both * 100), onLine: Math.round(onLine * 100), finished: Math.round(finished * 100) };
+    return { score: Math.round(both * 100), accuracy: Math.round(onLine * 100), coverage: Math.round(finished * 100), toLine };
   }
 
   return { findInk, distanceMap, score };

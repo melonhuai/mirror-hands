@@ -35,7 +35,7 @@ No AI model is involved, just image maths in [`js/scoring.js`](js/scoring.js):
 2. Divide each pixel by the average brightness around it, so a change in room light doesn't look like ink.
 3. Pixels that got darker are ink. Tiny specks are removed as noise.
 4. Measure how far each ink pixel is from the target line, and how far each part of the line is from the ink.
-5. Combine "how much of your ink is on the line" and "how much of the line you covered", so neither a tiny perfect dash nor a big scribble wins.
+5. Combine accuracy (how close your ink is to the line) and coverage (how much of the line you followed), so neither a tiny perfect dash nor a big scribble wins.
 
 | File | What it does |
 |---|---|
@@ -43,7 +43,7 @@ No AI model is involved, just image maths in [`js/scoring.js`](js/scoring.js):
 | `js/scoring.js` | Finds the ink and scores it |
 | `js/log.js` | Streaks, today's shape, checking backups |
 | `js/app.js` | The page, camera and buttons |
-| `test/all.test.js` | 11 tests: `node --test` |
+| `test/all.test.js` | 12 tests: `node --test` |
 
 Scores and photos stay in your browser. Nothing is uploaded.
 
@@ -63,6 +63,7 @@ Scores and photos stay in your browser. Nothing is uploaded.
 
 - 2026-12-28: v1. Mirrored camera, 10 shapes, scoring, streak, mouse demo and tests.
 - 2026-12-28: Made scoring stricter after simulated camera tests, because shaky lines were scoring 96. Put the app online.
+- 2026-12-28: First real use showed a cliff: a slightly-off line scored 23. Scores now fade smoothly, and the ink turns green or orange to show why.
 
 ---
 
