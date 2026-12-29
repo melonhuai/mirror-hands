@@ -2,6 +2,8 @@
 
 A 5-minute daily trainer for drawing while you only see a mirrored view of your own hand, the way dentists work with a mouth mirror.
 
+**[Try it here](https://melonhuai.github.io/mirror-hands/)** (the mouse demo needs no camera)
+
 ![Mirror hands after a mouse run](screenshot.png)
 
 You put a real sheet of paper under a camera. The page shows it flipped, with a shape to trace on top. When you're done, it finds your pen marks, scores them and keeps your streak.
@@ -17,7 +19,7 @@ Those studies used purpose-built mirror devices. **This webcam version has not b
 
 ## Run it
 
-Download the repo and open `index.html` in Chrome. There is nothing to install. If the camera is blocked when opened as a file, run `python3 -m http.server` in the folder and go to `http://localhost:8000`.
+Open the link above in Chrome, or download the repo and open `index.html`. There is nothing to install. If the camera is blocked when opened as a file, run `python3 -m http.server` in the folder and go to `http://localhost:8000`.
 
 1. **Mouse demo** works right away, with no camera.
 2. **Paper + camera**: point any camera straight down at your page. A phone used as a webcam works well.
@@ -48,7 +50,7 @@ Scores and photos stay in your browser. Nothing is uploaded.
 ## Known limits
 
 - If the page moves during a run, the score is wrong or the run is rejected.
-- Strong shadows can be mistaken for ink.
+- A strong shadow over the page gets the run rejected, so use even light.
 - Tooth shapes are simplified, not exact anatomy.
 
 ## Ideas for v2
@@ -60,6 +62,7 @@ Scores and photos stay in your browser. Nothing is uploaded.
 ## Progress log
 
 - 2026-12-28: v1. Mirrored camera, 10 shapes, scoring, streak, mouse demo and tests.
+- 2026-12-28: Made scoring stricter after simulated camera tests, because shaky lines were scoring 96. Put the app online.
 
 ---
 

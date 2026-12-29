@@ -24,7 +24,7 @@ test('drawing nothing scores 0', () =>
   assert.equal(Scoring.score(new Uint8Array(N * N), line(300), N).score, 0));
 
 test('the further off the line, the lower the score', () => {
-  const s = [0, 14, 22, 50].map(off => Scoring.score(inkFrom(line(300 + off)), line(300), N).score);
+  const s = [0, 10, 16, 40].map(off => Scoring.score(inkFrom(line(300 + off)), line(300), N).score);
   assert.ok(s[0] > s[1] && s[1] > s[2] && s[2] > s[3], s.join(' > '));
 });
 

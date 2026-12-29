@@ -1,7 +1,7 @@
 // All the maths lives here, away from the page, so it can be tested on its own.
 const Scoring = (() => {
-  const FULL = 8;   // px: this close to the line still counts as perfect
-  const ZERO = 34;  // px: this far from the line is worth nothing
+  const FULL = 4;   // px: this close to the line still counts as perfect
+  const ZERO = 24;  // px: this far from the line is worth nothing
 
   // Blurs a grayscale picture. An "integral image" makes this fast: each cell
   // holds the sum of everything above and left of it, so any box is 4 lookups.
